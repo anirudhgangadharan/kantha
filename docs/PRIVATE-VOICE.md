@@ -1,0 +1,21 @@
+# Private voice checks
+
+## OnePlus
+
+- **Cleanup**. Open **Transcript and vocabulary**. Formatting is enabled by default. Switch on hesitation removal if desired. Dictate and review the original using **Undo cleanup**. Copying the original replaces the clipboard only when you tap **Copy text**. Compare punctuation and case on ten phrases of your choice and count differences.
+- **Vocabulary and history**. Confirm five useful heard/preferred pairs. Close and restart PocketFlow, then check that the five persist. Switch vocabulary off and back on, then delete a rule to verify the default returns. History starts off. If you enable it, record once, review the saved transcript, delete it and turn history off again. With history off, record again and verify there are no new saved entries.
+- **Baseline**. Make a private folder with the supplied refs.tsv and one audio file per ID. Use your own Indian English speech, with 25 clips per group. Record the noisy group in ordinary background noise. Correct refs.tsv to the words you actually said, including any hesitations. Keep these clips apart from training and correction learning. In PocketFlow use **Voice accuracy baseline** and choose the folder. Use **Save metrics report** to freeze the aggregate and hashes. Share the aggregate report only. The app uses the stock model and reports raw and processed WER, declared-term misses and time including model load.
+
+## Private workstation
+
+Keep raw clips, references, exports and experiments in local folders outside the repository and cloud sync.
+
+1. On a computer you control, list the clips you choose to include in dataset.tsv. Use tab-separated columns in this order: id, split, session, prompt, file, text. Use mono PCM16 WAV at 16 kHz, 0.5 to 30 seconds per clip. Provide at least 30 minutes of training data and 5 minutes of dev speech, plus held-out test clips. Use different recording sessions and prompts across splits. Keep the 100 baseline clips out of training and dev.
+2. Validate with `python3 scripts/prepare_dataset.py /private/clips /private/dataset.tsv`. Add `--export /private/pocketflow-pairs` to explicitly copy the selected pairs into a new directory. It writes relative paths and a normalized dataset.tsv for the trainer. Delete the export whenever you no longer need it.
+3. Download the public Telegram TinyASR snapshot from Hugging Face at the revision in ARCHITECTURE.md. Include train/ and checkpoints/float32/en-ru-uk/. Use the upstream training requirements and a compatible CUDA/PyTorch/k2/icefall setup.
+4. Run `python3 scripts/adapt_tinyasr.py /private/tinyasr /private/pocketflow-pairs /private/experiment` to inspect the plan. Add `--verify-data` to recheck the extracted export and its split manifests. Add `--train` for a one-step CUDA check, then use a fresh directory and an explicit step count for an experiment. Use dev for selection. The helper passes the original checkpoint and verified tokenizer order to the upstream Zipformer recipe.
+5. Use `--export-checkpoint /private/experiment/finetune/checkpoint-1100.pt` with the same positional arguments to export an actual checkpoint from that experiment. Copy the candidate archive to your phone. Open **Voice accuracy baseline**, choose **Compare a trained TinyASR model**, select the archive, enter the printed SHA-256, and select your held-out folder. PocketFlow checks both models on file decoding and streaming replay. Save the report, then verify the physical microphone and M6 performance before promoting any weights. Dictation keeps the stock model throughout the comparison.
+
+## Export selected training pairs from Android
+
+In **Transcript and vocabulary** open **Private training export**. Choose a folder with dataset.tsv and the audio files it lists. After validation, opt in and choose **Export selected pairs**. Choose a local destination such as Downloads. Keep the resulting ZIP private. Extract it locally before running the workstation verifier or trainer. Delete both the ZIP and the extracted copy when you finish. PocketFlow normalizes the selected files to mono 16 kHz PCM16 WAV and writes relative paths in the split manifests. The standalone workstation validator also supports an explicit local export for clips already in PCM16 WAV.
