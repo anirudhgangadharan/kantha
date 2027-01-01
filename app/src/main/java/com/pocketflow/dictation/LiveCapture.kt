@@ -157,6 +157,7 @@ internal object LiveCapture {
             var total = 0
             while (control.command == CaptureCommand.CAPTURE) {
                 val count = active.read(samples, used, minOf(samples.size - used, maxSamples - total), AudioRecord.READ_NON_BLOCKING)
+                if (count > 0) FlowerLevel.sample(samples, used, count)
                 if (count < 0) throw IOException("Microphone capture was interrupted.")
                 if (active.recordingState != AudioRecord.RECORDSTATE_RECORDING ||
                     (Build.VERSION.SDK_INT >= 29 && active.activeRecordingConfiguration?.isClientSilenced == true)

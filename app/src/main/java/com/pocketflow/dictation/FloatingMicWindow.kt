@@ -50,7 +50,7 @@ internal class FloatingMicWindow(
 
     private var attached = false
     private var layout: Layout? = null
-    private var idleMic: FrameLayout? = null
+    private var idleMic: FlowerView? = null
     private var safe = Rect()
     private var area = DockArea(0, 0, 0, 0)
     private var dragging = false
@@ -67,15 +67,7 @@ internal class FloatingMicWindow(
         }
         idleMic?.let { mic ->
             val delivery = FloatingRecording.feedback.value?.takeIf { it.source == RecorderSource.FLOATING }?.delivery
-            val emblem = mic.getChildAt(0)
-            val feedback = mic.getChildAt(1) as TextView
-            emblem.visibility = if (delivery == null) View.VISIBLE else View.GONE
-            feedback.visibility = if (delivery == null) View.GONE else View.VISIBLE
-            feedback.text = when (delivery) {
-                TranscriptDelivery.EDITOR -> "Inserted"
-                TranscriptDelivery.CLIPBOARD -> "Copied"
-                null -> ""
-            }
+            mic.delivered(delivery)
             mic.contentDescription = when (delivery) {
                 TranscriptDelivery.EDITOR -> "Inserted at cursor"
                 TranscriptDelivery.CLIPBOARD -> "Copied to clipboard. Paste manually."
@@ -89,77 +81,37 @@ internal class FloatingMicWindow(
         root.removeAllViews()
         idleMic = null
         val dark = layout.dark
-        val shell = if (dark) 0xf2251c36.toInt() else 0xf4f4edff.toInt()
-        val ink = if (dark) 0xfff5ecff.toInt() else 0xff27173f.toInt()
-        val action = if (dark) 0xffd9b7ff.toInt() else 0xff682aaa.toInt()
-        val onAction = if (dark) 0xff371762.toInt() else Color.WHITE
+        val shell = if (dark) 0xf217291b.toInt() else 0xf4fff5cf.toInt()
+        val ink = if (dark) 0xfff5ecff.toInt() else 0xff162b19.toInt()
+        val action = if (dark) 0xffd9b7ff.toInt() else 0xff386328.toInt()
+        val onAction = if (dark) 0xff302500.toInt() else Color.WHITE
         root.background = rounded(shell, 20)
         val size = dp(layout.settings.size)
-        if (state == null) {
-            root.setPadding(0, 0, 0, 0)
+        if (state == null || state.active) {
             root.background = null
-            val mic = FrameLayout(ui).apply {
-                contentDescription = "Start Kantha dictation"
-                isFocusable = true
-                addView(ImageView(ui).apply {
-                    setImageResource(R.drawable.kantha_lotus)
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    setPadding(dp(3), dp(2), dp(3), dp(2))
-                }, FrameLayout.LayoutParams(-1, -1))
-                addView(TextView(ui).apply {
-                    textSize = 10f
-                    gravity = Gravity.CENTER
-                    setTextColor(ink)
-                    background = rounded(shell, 16)
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                }, FrameLayout.LayoutParams(-1, -1))
-                setOnClickListener { haptic(this); openRecorder() }
+            dragging = false
+            val mic = FlowerView(ui, state?.stage)
+            mic.isFocusable = true
+            if (state == null) {
+                idleMic = mic
+                mic.setOnClickListener { haptic(it); openRecorder() }
+            } else {
+                mic.contentDescription = when (state.stage) {
+                    RecordingStage.LISTENING -> "Stop dictation. Hold to cancel."
+                    RecordingStage.OPENING -> "Preparing dictation"
+                    else -> "Finishing dictation"
+                }
+                if (state.stage == RecordingStage.LISTENING)
+                    mic.setOnClickListener { haptic(it); FloatingRecording.stop(state.id) }
+                if (state.stage == RecordingStage.LISTENING || state.stage == RecordingStage.OPENING)
+                    mic.setOnLongClickListener { FloatingRecording.cancel(state.id); true }
             }
-            idleMic = mic
             root.addView(mic, LinearLayout.LayoutParams(size, size))
             dragHandle(mic)
             return
         }
-
-        root.setPadding(dp(3), dp(3), dp(3), dp(3))
-        val row = LinearLayout(ui).apply { orientation = LinearLayout.HORIZONTAL }
-        root.addView(row)
-        val height = layout.settings.size
-        fun add(label: String, primary: Boolean = false, click: () -> Unit) {
-            val button = control(label, if (primary) action else shell, if (primary) onAction else ink, height, click)
-            row.addView(button, LinearLayout.LayoutParams(0, dp(height), 1f))
-            if (primary) dragHandle(button)
-        }
-        when (state.stage) {
-            RecordingStage.LISTENING -> {
-                add("■  Stop", primary = true) { FloatingRecording.stop(state.id) }
-                add("×  Cancel") { FloatingRecording.cancel(state.id) }
-            }
-            RecordingStage.OPENING, RecordingStage.FINISHING -> {
-                val label = when {
-                    state.preparingOffline && state.stage == RecordingStage.OPENING -> "Preparing…"
-                    state.stage == RecordingStage.OPENING -> "Starting…"
-                    else -> "Finishing…"
-                }
-                val status = control(label, shell, ink, height) {}.apply {
-                    isClickable = false
-                    isFocusable = false
-                }
-                row.addView(status, LinearLayout.LayoutParams(0, dp(height), 1f))
-                add("×  Cancel") { FloatingRecording.cancel(state.id) }
-            }
-            RecordingStage.DISCARDING -> {
-                val status = control("Closing…", shell, ink, height) {}.apply { isClickable = false }
-                row.addView(status, LinearLayout.LayoutParams(0, dp(height), 1f))
-            }
-            RecordingStage.DONE, RecordingStage.ERROR -> {
-                // A transcript remains available here only if automatic clipboard writing failed.
-                add(if (state.stage == RecordingStage.DONE) "Copy text" else "Retry", primary = true) {
-                    openRecorder(state.id)
-                }
-            }
-        }
+        root.addView(control(if (state.stage == RecordingStage.DONE) "Copy text" else "Retry",
+            action, onAction, layout.settings.size) { openRecorder(state.id) })
     }
 
     private fun openRecorder(id: Long? = null) {
@@ -225,8 +177,10 @@ internal class FloatingMicWindow(
                         if (event.actionMasked == MotionEvent.ACTION_UP) haptic(view)
                         preferences.save(next)
                         safely { render(FloatingRecording.state.value) }
-                    } else if (event.actionMasked == MotionEvent.ACTION_UP && view.isClickable) {
-                        view.performClick()
+                    } else if (event.actionMasked == MotionEvent.ACTION_UP) {
+                        if (view.isLongClickable && event.eventTime - event.downTime >= ViewConfiguration.getLongPressTimeout())
+                            view.performLongClick()
+                        else if (view.isClickable) view.performClick()
                     }
                     true
                 }
@@ -237,11 +191,7 @@ internal class FloatingMicWindow(
 
     private fun position(config: OverlayConfig, state: RecordingState?) {
         safe = screenBounds()
-        val width = when {
-            state == null -> config.size
-            state.active -> maxOf(172, config.size * 2 + 6)
-            else -> 106
-        }
+        val width = if (state == null || state.active) config.size else 106
         val requestedWidth = dp(width).coerceAtMost(safe.width())
         root.measure(
             View.MeasureSpec.makeMeasureSpec(requestedWidth, View.MeasureSpec.EXACTLY),

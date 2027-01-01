@@ -20,13 +20,13 @@ internal class TypingPad(
     private var symbols = false
     private val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
         Configuration.UI_MODE_NIGHT_YES
-    private val ink = if (dark) 0xffe4f4f3.toInt() else 0xff193036.toInt()
-    private val keyColor = if (dark) 0xff2c3f45.toInt() else 0xffe3efec.toInt()
-    private val optionColor = if (dark) 0xff405a60.toInt() else 0xffc9dfdb.toInt()
+    private val ink = if (dark) 0xffe9f4df.toInt() else 0xff193620.toInt()
+    private val keyColor = if (dark) 0xff304531.toInt() else 0xfff7f1d7.toInt()
+    private val optionColor = if (dark) 0xff506444.toInt() else 0xffe9edcb.toInt()
 
     init {
         orientation = VERTICAL
-        setBackgroundColor(if (dark) 0xff19282e.toInt() else 0xfff4f9f8.toInt())
+        setBackgroundColor(if (dark) 0xff142318.toInt() else 0xfffff9e8.toInt())
         setPadding(dp(2), 0, dp(2), dp(4))
         render()
     }

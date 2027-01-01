@@ -5,7 +5,7 @@ abstract: "Offline English dictation for Android with a floating mic and a perso
 authors:
   - family-names: Gangadharan
     given-names: Anirudh
-version: 1.1.1
+version: 1.1.4
 date-released: 2027-01-01
 license: Apache-2.0
 type: software

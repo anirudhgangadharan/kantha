@@ -5,7 +5,7 @@ Kantha is an offline English dictation app for Android. It transcribes live micr
 | Requirement | Value |
 | --- | --- |
 | Android | 8.0 or later, ARM64 |
-| Current source | 1.1.1, application ID `com.pocketflow.dictation` |
+| Current source | 1.1.4, application ID `com.pocketflow.dictation` |
 | Dictation language | English |
 | Main stack | Kotlin, Jetpack Compose, Material 3, C++ JNI, Rust TinyASR |
 | Engine settings | One thread, beam four |

@@ -44,7 +44,7 @@ class FloatingMicService : Service() {
         if (overlay != null) return START_NOT_STICKY
 
         val close = Intent(this, FloatingMicService::class.java).setAction(HIDE)
-        val notification = FloatingNotifications.builder(this, "Kantha floating mic", "Tap the lotus to start offline dictation")
+        val notification = FloatingNotifications.builder(this, "Kantha floating mic", "Tap the flower to start offline dictation")
             .setContentIntent(FloatingNotifications.activity(this, 70, Intent(this, MainActivity::class.java)))
             .addAction(Notification.Action.Builder(null, "Hide", FloatingNotifications.service(this, 70, close)).build())
             .build()

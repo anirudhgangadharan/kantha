@@ -55,10 +55,10 @@ internal fun OverlaySettings(onEnable: () -> Unit) {
     }
 
     Image(
-        painterResource(R.drawable.kantha_lotus), "Floating lotus preview",
+        painterResource(R.drawable.flower_idle), "Floating flower preview",
         Modifier.size(config.size.dp).alpha(config.opacity / 100f),
     )
-    Text("Tap the lotus to record. Stop types into the current field with Kantha Mic or copies text with another keyboard.")
+    Text("Tap the flower to record. Stop types into the current field with Kantha Mic or copies text with another keyboard.")
     if (!allowed) {
         Button(onClick = {
             overlayAccess.launch(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + context.packageName)))

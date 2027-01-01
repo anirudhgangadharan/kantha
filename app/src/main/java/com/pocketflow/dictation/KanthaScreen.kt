@@ -33,15 +33,25 @@ internal val developerTools = BuildConfig.BUILD_TYPE == "developer"
 @Composable
 internal fun KanthaTheme(dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colors = if (dark) darkColorScheme(
-        primary = Color(0xFFDAB9FF), onPrimary = Color(0xFF371762),
-        background = Color(0xFF191427), surface = Color(0xFF231A34),
-        onSurface = Color(0xFFF3EBFF), onBackground = Color(0xFFF3EBFF),
+        primary = Color(0xFFFFCC33), onPrimary = Color(0xFF302500),
+        background = Color(0xFF101C15), surface = Color(0xFF1D3022),
+        onSurface = Color(0xFFFFF9DF), onBackground = Color(0xFFFFF9DF),
     ) else lightColorScheme(
-        primary = Color(0xFF6B29AD), onPrimary = Color.White,
-        background = Color(0xFFF9F6FF), surface = Color(0xFFFDF9FF),
-        onSurface = Color(0xFF241838), onBackground = Color(0xFF241838),
+        primary = Color(0xFF386328), onPrimary = Color.White,
+        background = Color(0xFFFFFDF5), surface = Color(0xFFFFFAE9),
+        onSurface = Color(0xFF172C1C), onBackground = Color(0xFF172C1C),
     )
-    MaterialTheme(colorScheme = colors, content = content)
+    val leaf = if (dark) Color(0xFFC1DF98) else Color(0xFF345629)
+    val tint = if (dark) Color(0xFF354C32) else Color(0xFFE8F1D3)
+    MaterialTheme(colorScheme = colors.copy(
+        secondary = leaf, tertiary = leaf, surfaceTint = leaf,
+        primaryContainer = tint, secondaryContainer = tint, tertiaryContainer = tint,
+        onPrimaryContainer = colors.onSurface, onSecondaryContainer = colors.onSurface,
+        onTertiaryContainer = colors.onSurface, surfaceVariant = tint,
+        onSurfaceVariant = colors.onSurface, surfaceContainer = colors.surface,
+        surfaceContainerHigh = colors.surface, surfaceContainerHighest = tint,
+        surfaceContainerLow = colors.background, surfaceContainerLowest = colors.background,
+    ), content = content)
 }
 
 private enum class Page(val title: String) {
@@ -100,15 +110,17 @@ internal fun KanthaScreen(
     val colors = MaterialTheme.colorScheme
     val gradient = remember(dark, colors.background) {
         Brush.verticalGradient(listOf(
-            if (dark) Color(0xFF272043) else Color(0xFFECE4FF),
+            if (dark) Color(0xFF163522) else Color(0xFFFFF2C2),
             colors.background,
-            if (dark) Color(0xFF1C253E) else Color(0xFFDFE7FF),
+            if (dark) Color(0xFF14241A) else Color(0xFFE6F0D8),
         ))
     }
     Column(modifier.fillMaxSize().background(gradient).padding(horizontal = 20.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             if (page == Page.HOME) {
-                Image(painterResource(R.drawable.kantha_lotus), null, Modifier.size(40.dp))
+                val flower = if (state.livePhase == LivePhase.LISTENING) R.drawable.flower_listening
+                    else R.drawable.flower_idle
+                Image(painterResource(flower), null, Modifier.size(40.dp))
             } else TextButton(onClick = ::back) { Text("Back") }
             Text(
                 if (page == Page.HOME) stringResource(R.string.app_name) else page.title,

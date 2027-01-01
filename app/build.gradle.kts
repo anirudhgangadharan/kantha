@@ -15,8 +15,8 @@ android {
         applicationId = "com.pocketflow.dictation"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.1.1"
+        versionCode = 17
+        versionName = "1.1.4"
 
         ndk {
             abiFilters += "arm64-v8a"
